@@ -32,6 +32,12 @@ const pathMatchesFor = (site: Site): boolean => {
 	return !site.excludePaths?.some(pathMatches);
 };
 
+/** The first configured site whose domain appears in the current host. */
+const currentSiteId = (): SiteId | undefined =>
+	(Object.keys(Sites) as SiteId[]).find((siteId) =>
+		Sites[siteId].domain.some((domain) => window.location.host.includes(domain))
+	);
+
 /**
  * Is the current URL one we would ever block, ignoring user settings?
  *
@@ -41,16 +47,8 @@ const pathMatchesFor = (site: Site): boolean => {
  * never applies to a page we would never block (e.g. a subreddit, a YouTube video).
  */
 export function matchesBlockablePath(): boolean {
-	for (const siteId of Object.keys(Sites) as SiteId[]) {
-		const site: Site = Sites[siteId];
-		if (
-			site.domain.find((domain) => window.location.host.includes(domain)) !=
-			null
-		) {
-			return pathMatchesFor(site);
-		}
-	}
-	return false;
+	const siteId = currentSiteId();
+	return siteId != null && pathMatchesFor(Sites[siteId]);
 }
 
 /**
@@ -63,16 +61,7 @@ export function matchesBlockablePath(): boolean {
  * before the settings arrive.
  */
 export function matchesConfiguredSite(): boolean {
-	for (const siteId of Object.keys(Sites) as SiteId[]) {
-		const site: Site = Sites[siteId];
-		if (
-			site.domain.find((domain) => window.location.host.includes(domain)) !=
-			null
-		) {
-			return true;
-		}
-	}
-	return false;
+	return currentSiteId() != null;
 }
 
 /**
@@ -82,24 +71,18 @@ export function matchesConfiguredSite(): boolean {
  * not just on its blocked feed paths.
  */
 export function siteEnabledStatus(state: SettingsState): EnabledStatus {
-	const siteStatuses = getSiteStatus(state);
-	for (const siteId of Object.keys(Sites) as SiteId[]) {
-		const site: Site = Sites[siteId];
-		if (
-			site.domain.find((domain) => window.location.host.includes(domain)) !=
-			null
-		) {
-			const siteStatus: SiteStatus = siteStatuses[siteId];
-			if (siteStatus.type === SiteStatusTag.ENABLED) {
-				return { type: 'enabled' };
-			}
-			if (siteStatus.type === SiteStatusTag.DISABLED_TEMPORARILY) {
-				return { type: 'disabled-temporarily', until: siteStatus.until };
-			}
-			// DISABLED and NEEDS_NEW_PERMISSIONS both mean "off"
-			return { type: 'disabled' };
-		}
+	const siteId = currentSiteId();
+	if (siteId == null) {
+		return { type: 'disabled' };
 	}
+	const siteStatus: SiteStatus = getSiteStatus(state)[siteId];
+	if (siteStatus.type === SiteStatusTag.ENABLED) {
+		return { type: 'enabled' };
+	}
+	if (siteStatus.type === SiteStatusTag.DISABLED_TEMPORARILY) {
+		return { type: 'disabled-temporarily', until: siteStatus.until };
+	}
+	// DISABLED and NEEDS_NEW_PERMISSIONS both mean "off"
 	return { type: 'disabled' };
 }
 

@@ -118,7 +118,7 @@ export function getBrowser(): WebExtensionAPI {
 					new Promise((resolve) => chrome!.runtime.openOptionsPage(resolve)),
 				connect: chrome.runtime.connect.bind(chrome.runtime),
 				onConnect: chrome.runtime.onConnect,
-				onInstalled: (chrome.runtime as any).onInstalled,
+				onInstalled: chrome.runtime.onInstalled,
 			},
 			action: chrome.action,
 			permissions: {

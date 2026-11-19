@@ -169,7 +169,7 @@ function OptionsApp() {
 						.catch(() => ({ permissions: [], origins: [] })),
 				]);
 				if (cancelled) return;
-				const siteIds = Object.keys(Sites) as (keyof typeof Sites)[];
+				const siteIds = Object.keys(Sites) as SiteId[];
 				const mergedSites: Settings.SitesState = {} as Settings.SitesState;
 				for (const id of siteIds) {
 					const s = raw.sites[id];
@@ -177,12 +177,12 @@ function OptionsApp() {
 						s != null ? s : { type: Settings.SiteStateTag.CHECK_PERMISSIONS };
 				}
 				const snapshot = {
-					sites: mergedSites as any,
+					sites: mergedSites,
 					permissions: perms,
 				};
 				store.dispatch({
 					type: ActionType.BACKGROUND_SETTINGS_CHANGED,
-					settings: snapshot as any,
+					settings: snapshot,
 				});
 			} catch (_) {
 				// ignore; background connection will deliver eventually

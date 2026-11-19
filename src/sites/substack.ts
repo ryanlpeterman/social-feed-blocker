@@ -9,9 +9,9 @@ export function checkSite(): boolean {
 }
 
 export function eradicate(store: Store) {
-	function eradicateRetry() {
-		injectCSS('substack');
+	injectCSS('substack');
 
+	function eradicateRetry() {
 		const settings = store.getState().settings;
 		if (settings == null || !isEnabled(settings)) {
 			return;
@@ -30,7 +30,7 @@ export function eradicate(store: Store) {
 		}
 	}
 
-	// This delay ensures that the elements have been created by Linkedin's
+	// This delay ensures that the elements have been created by Substack's
 	// scripts before we attempt to replace them
 	setInterval(eradicateRetry, POLL_INTERVAL_MS);
 	eradicateRetry();

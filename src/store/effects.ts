@@ -161,7 +161,7 @@ const connect: AppEffect = (store) => {
 			try {
 				p.postMessage({
 					t: MessageType.SETTINGS_ACTION,
-					action: { type: BackgroundActionType.PERMISSIONS_CHECK } as any,
+					action: { type: BackgroundActionType.PERMISSIONS_CHECK },
 				});
 			} catch (_) {}
 		} catch (e) {

@@ -58,9 +58,5 @@ export default function injectUI(
 
 	render();
 	// Subscribe for updates and re-render; ignore returned unsubscribe since this lives for page lifetime
-	try {
-		(store.subscribe as any)(render);
-	} catch (_) {
-		store.subscribe(render as any);
-	}
+	store.subscribe(render);
 }

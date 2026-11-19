@@ -7,7 +7,7 @@ It's a modern reskin of News Feed Eradicator (does a great job at preventing doo
 1. Modernized and cleaned up the front end
 2. Implemented all short form video blocking (IG/FB Reels, TikTok, YouTube Shorts)
 3. Implemented new social media websites like Threads and Substack notes
-4. Removed quotes and instead added a counter
+4. Removed quotes
 5. Added a button to close the tab that takes you back to the previous tab you were on, ideally restoring focus
 
 ## Screenshots
@@ -60,9 +60,10 @@ We welcome contributions! A few notes to get you productive quickly:
   - Background service worker (MV3): `src/background/service-worker.ts` and `src/background/store/*`
 - Adding a new site:
   1. Create `src/sites/<site>.ts` with `checkSite()` and `eradicate(store)`.
-  2. Add paths, `origins`, and optional `css` to `src/sites/index.ts`.
+  2. Add the site id, paths, `origins`, and optional `css` to `src/sites/index.ts`.
   3. If you need site‑specific CSS, add `*.str.css` and import it in `src/sites/index.ts`.
-  4. Verify permissions: the site’s origins must be listed in `src/manifest-chrome.json` under `optional_host_permissions`.
+  4. Import the adapter in `src/intercept.ts` and add it to the `checkSite()` chain in `eradicate()`.
+  5. Verify permissions: the site’s origins must be listed in `src/manifest-chrome.json` under `optional_host_permissions`.
 - Build/watch:
   - `make dev` (watch) and `make build` (release zip)
   - Rollup bundles: `intercept.js`, `options.js`, `service-worker.js`

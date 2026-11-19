@@ -36,7 +36,7 @@ export const Sites: Record<SiteId, Site> = {
 	instagram: {
 		label: 'Instagram',
 		domain: ['instagram.com'],
-		paths: ['/', '/explore/', '/reels/', '/reels/*/', '/reels/*'],
+		paths: ['/', '/explore/', '/reels/'],
 		origins: ['https://instagram.com/*', 'https://*.instagram.com/*'],
 		css: instagramCss,
 	},

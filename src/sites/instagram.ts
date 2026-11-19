@@ -39,7 +39,7 @@ export function eradicate(store: Store) {
 		}
 	}
 
-	// This delay ensures that the elements have been created by Twitter's
+	// This delay ensures that the elements have been created by Instagram's
 	// scripts before we attempt to replace them
 	setInterval(eradicateRetry, POLL_INTERVAL_MS);
 	eradicateRetry();

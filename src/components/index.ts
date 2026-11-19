@@ -4,7 +4,7 @@ import { ActionType } from '../store/action-types';
 
 const SocialFeedBlocker = (store: Store) => {
 	const onCloseTab = () => {
-		store.dispatch({ type: ActionType.UI_CLOSE_TAB } as any);
+		store.dispatch({ type: ActionType.UI_CLOSE_TAB });
 	};
 
 	return h('div.nfe-card', [

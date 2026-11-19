@@ -10,7 +10,7 @@ browser.action.onClicked.addListener(() => {
 
 // Open Options once on install to let users configure sites
 try {
-	(browser.runtime as any).onInstalled?.addListener((details: any) => {
+	browser.runtime.onInstalled?.addListener((details) => {
 		if (details?.reason === 'install') {
 			try {
 				browser.runtime.openOptionsPage();

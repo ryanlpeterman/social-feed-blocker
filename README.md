@@ -1,6 +1,6 @@
 # Social Feed Blocker (Fork of News Feed Eradicator)
 
-It's a modern reskin of News Feed Eradicator (does a great job at preventing doom scrolling) with some changes I wanted personally. It blocks distracting social feeds (Facebook, Twitter/X, Reddit, YouTube, Instagram, LinkedIn, TikTok, Threads, Substack, HN) and shows a clean, minimal panel you can use to open settings or temporarily allow a feed.
+It's a modern reskin of News Feed Eradicator (does a great job at preventing doom scrolling) with some changes I wanted personally. It blocks distracting social feeds (Facebook, Twitter/X, Reddit, YouTube, Instagram, LinkedIn, TikTok, Threads, Substack, HN) and shows a clean, minimal panel in their place with a Close Tab button. Sites are turned on, and feeds temporarily allowed, from the options page, which opens when you click the toolbar icon.
 
 ## Main changes I made
 

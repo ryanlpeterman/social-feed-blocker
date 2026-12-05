@@ -25,7 +25,7 @@ const listen: BackgroundEffect = (store) => {
 	let lastActiveTabId: number | null = null;
 	let currentActiveTabId: number | null = null;
 	try {
-		browser.tabs.onActivated.addListener((info: any) => {
+		browser.tabs.onActivated.addListener((info) => {
 			lastActiveTabId = currentActiveTabId;
 			currentActiveTabId = info?.tabId ?? null;
 		});
@@ -57,16 +57,16 @@ const listen: BackgroundEffect = (store) => {
 						const tabs = await browser.tabs.query({
 							active: true,
 							currentWindow: true,
-						} as any);
+						});
 						const active = tabs && tabs[0];
-						const activeId: number | undefined = active && (active as any).id;
+						const activeId: number | undefined = active && active.id;
 						const target =
 							lastActiveTabId != null && lastActiveTabId !== activeId
 								? lastActiveTabId
 								: undefined;
 						if (target != null) {
 							try {
-								await (browser.tabs as any).update(target, { active: true });
+								await browser.tabs.update(target, { active: true });
 							} catch (_e) {
 								/* ignore */
 							}

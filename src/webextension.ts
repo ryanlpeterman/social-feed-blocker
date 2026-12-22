@@ -32,8 +32,8 @@ type WebExtensionAPI = {
 			get(keys: string | string[] | null): Promise<any>;
 			set(keys: object): void;
 		};
-		// Not available to content scripts
-		session: SessionStorage;
+		// Not available to content scripts, or before Chrome 102
+		session?: SessionStorage;
 	};
 };
 
@@ -42,7 +42,7 @@ type SessionStorage = {
 	set(items: object): Promise<void>;
 };
 
-export type Tab = { id: number };
+export type Tab = { id: number; windowId: number; active: boolean };
 export type TabsQuery = { active?: boolean; currentWindow?: boolean };
 
 export type RegisteredContentScript = {
@@ -108,7 +108,7 @@ type ChromeWebExtensionAPI = {
 			get(keys: string | string[] | null, callback: (data: any) => void): void;
 			set(keys: object): void;
 		};
-		session: SessionStorage;
+		session?: SessionStorage;
 	};
 };
 

@@ -7,6 +7,11 @@
  * tab is in the background, which is exactly the "come back and check" pull
  * the notification-hiding CSS is meant to remove. So we watch the title and
  * rewrite it without the prefix whenever the site is enabled.
+ *
+ * Never fight the site over it. X watches its own title and puts the counter back
+ * within a millisecond; answering every time is an endless loop, and each round is
+ * a message to the browser's main process, which grew by gigabytes in seconds and
+ * crashed Chrome (2026-12-22). A site that keeps restoring the counter keeps it.
  */
 
 // A leading "(N)" / "(N+)" counter, or the bare unread marker ("•", "●", "*")
@@ -14,6 +19,11 @@
 // starts with a year, "(2019) ...", is left alone. Bare digits are not matched:
 // a page called "10 tips for ..." is not a notification counter.
 const COUNTER_PREFIX = /^\s*(?:\(\d{1,3}\+?\)|[•●*])\s*/;
+
+// A counter back this soon after we removed it was put back in answer to us; a
+// new notification or a page change is not that quick, that many times in a row.
+const RESTORED_WITHIN_MS = 1000;
+const MAX_RESTORES = 3;
 
 export function scrubTitle(title: string): string {
 	return title.replace(COUNTER_PREFIX, '');
@@ -23,13 +33,20 @@ const isSiteEnabled = () =>
 	document.documentElement.dataset.nfeSiteEnabled === 'true';
 
 export function setupTitleScrub() {
+	let lastWrite = -Infinity;
+	let restores = 0;
+
 	const apply = () => {
-		if (!isSiteEnabled()) return;
+		if (restores >= MAX_RESTORES || !isSiteEnabled()) return;
 		const current = document.title;
 		const clean = scrubTitle(current);
 		// Only write when something changed: assigning document.title mutates the
 		// <title> node, which would re-trigger the observer below.
 		if (clean !== current) {
+			const now = performance.now();
+			restores = now - lastWrite < RESTORED_WITHIN_MS ? restores + 1 : 0;
+			if (restores >= MAX_RESTORES) return;
+			lastWrite = now;
 			document.title = clean;
 		}
 	};

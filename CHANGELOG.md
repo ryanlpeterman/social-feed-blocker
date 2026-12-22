@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Fix a Chrome crash on X: X restores the unread counter the moment it is removed,
+  and the title scrubber answered every time, an endless loop that filled the
+  browser's memory in seconds. It now stops on a page that keeps restoring the
+  counter, so X's tab shows its count again.
 - Strip unread counters from the tab title on every enabled site: "(1) Home"
   becomes "Home", "(3) Home / X" becomes "Home / X", and so on. The counter is
   visible in the tab strip even when the tab is in the background, which is the

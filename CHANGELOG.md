@@ -9,11 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Fix a Chrome crash on X: X restores the unread counter the moment it is removed,
   and the title scrubber answered every time, an endless loop that filled the
-  browser's memory in seconds. It now stops on a page that keeps restoring the
-  counter, so X's tab shows its count again.
-- Facebook: stop rewriting the tab title to "Facebook" four times a second on feed
-  pages. The title scrubber already removes the counter, so Watch and Marketplace
-  keep their own titles.
+  browser's memory in seconds. It now gives up after three tries and waits a minute
+  before trying again, so X's tab shows its count. No page has its title rewritten
+  more than 20 times in a minute.
+- Facebook: stop setting the tab title to "Facebook" on feed pages. Unread counters
+  are still removed, but anything else Facebook puts in the title now shows: the
+  names of Watch and Marketplace, and also alerts such as "Maria messaged you".
+- Close Tab returns to the tab you came from even when Chrome has stopped the
+  background worker in between (Chrome 102 and later). The previous tab is
+  remembered for each window, so other windows are left alone.
 - Strip unread counters from the tab title on every enabled site: "(1) Home"
   becomes "Home", "(3) Home / X" becomes "Home / X", and so on. The counter is
   visible in the tab strip even when the tab is in the background, which is the

@@ -16,18 +16,37 @@ const getSettings = (state: SettingsState): Settings.T => {
 	};
 };
 
+// By window id
+type ActiveTabs = Record<number, { last?: number; current?: number }>;
+
 /**
  * Listen for content scripts
  */
 const listen: BackgroundEffect = (store) => {
 	const browser = getBrowser();
-	// Track last active tab id to support returning to it after close
-	let lastActiveTabId: number | null = null;
-	let currentActiveTabId: number | null = null;
+	// Track each window's last active tab to support returning to it after close.
+	// Kept in session storage: Chrome stops an idle worker after about 30 seconds,
+	// and the new one would not know which tab you came from. Without session
+	// storage (before Chrome 102) it lasts as long as the worker.
+	let activeTabs: Promise<ActiveTabs> = (async () => {
+		try {
+			const stored = await browser.storage.session?.get('activeTabs');
+			return stored?.activeTabs ?? {};
+		} catch (_e) {
+			return {};
+		}
+	})();
 	try {
 		browser.tabs.onActivated.addListener((info) => {
-			lastActiveTabId = currentActiveTabId;
-			currentActiveTabId = info?.tabId ?? null;
+			activeTabs = activeTabs.then((windows) => {
+				const last = windows[info.windowId]?.current;
+				const next = {
+					...windows,
+					[info.windowId]: { last, current: info.tabId },
+				};
+				browser.storage.session?.set({ activeTabs: next }).catch(() => {});
+				return next;
+			});
 		});
 	} catch (e) {
 		// ignore if tabs API not available
@@ -54,17 +73,13 @@ const listen: BackgroundEffect = (store) => {
 			if (msg.t === MessageType.CLOSE_ACTIVE_TAB) {
 				(async () => {
 					try {
-						const tabs = await browser.tabs.query({
-							active: true,
-							currentWindow: true,
-						});
-						const active = tabs && tabs[0];
-						const activeId: number | undefined = active && active.id;
-						const target =
-							lastActiveTabId != null && lastActiveTabId !== activeId
-								? lastActiveTabId
-								: undefined;
-						if (target != null) {
+						const tabs = await browser.tabs.query({ currentWindow: true });
+						const active = tabs.find((tab) => tab.active);
+						const activeId = active?.id;
+						const last = active && (await activeTabs)[active.windowId]?.last;
+						// It may have been closed, or moved to another window, since.
+						const target = tabs.find((tab) => tab.id === last)?.id;
+						if (target != null && target !== activeId) {
 							try {
 								await browser.tabs.update(target, { active: true });
 							} catch (_e) {

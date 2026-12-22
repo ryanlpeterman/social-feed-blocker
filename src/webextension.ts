@@ -32,10 +32,17 @@ type WebExtensionAPI = {
 			get(keys: string | string[] | null): Promise<any>;
 			set(keys: object): void;
 		};
+		// Not available to content scripts, or before Chrome 102
+		session?: SessionStorage;
 	};
 };
 
-export type Tab = { id: number };
+type SessionStorage = {
+	get(key: string): Promise<any>;
+	set(items: object): Promise<void>;
+};
+
+export type Tab = { id: number; windowId: number; active: boolean };
 export type TabsQuery = { active?: boolean; currentWindow?: boolean };
 
 export type RegisteredContentScript = {
@@ -101,6 +108,7 @@ type ChromeWebExtensionAPI = {
 			get(keys: string | string[] | null, callback: (data: any) => void): void;
 			set(keys: object): void;
 		};
+		session?: SessionStorage;
 	};
 };
 
@@ -151,6 +159,7 @@ export function getBrowser(): WebExtensionAPI {
 						}),
 					set: chrome.storage.sync.set.bind(chrome!.storage.sync),
 				},
+				session: chrome.storage.session,
 			},
 		};
 	} else {

@@ -37,3 +37,19 @@ test('injecting the panel again does not pile up store subscriptions', () => {
   for (let i = 0; i < 5; i++) injectUI({ appendChild() {} }, store);
   assert.equal(listeners.size, 1);
 });
+
+test('a page left behind by an extension reload stops trying to reconnect', () => {
+  const run = (message) => {
+    const timers = [];
+    let connects = 0;
+    const browser = { runtime: { connect: () => { connects++; throw new Error(message); } } };
+    load('store/effects.ts', {
+      'redux-effects': { Effect: { all: (...effects) => (store) => effects.forEach((e) => e(store)) } },
+      webextension: { getBrowser: () => browser },
+    }, { setTimeout: (fn) => timers.push(fn), clearTimeout() {} }).rootEffect({});
+    for (let i = 0; i < 5 && timers.length; i++) timers.shift()();
+    return connects;
+  };
+  assert.equal(run('Extension context invalidated.'), 1);
+  assert.equal(run('Could not establish connection.'), 6);
+});

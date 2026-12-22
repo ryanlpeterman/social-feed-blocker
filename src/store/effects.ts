@@ -122,6 +122,7 @@ const connect: AppEffect = (store) => {
 	let port = undefined as undefined | import('../webextension').Port;
 	let retryTimer: any = undefined;
 	let nextDelayMs = 200;
+	let invalidated = false;
 
 	const clearRetry = () => {
 		if (retryTimer) {
@@ -130,7 +131,7 @@ const connect: AppEffect = (store) => {
 		}
 	};
 	const scheduleRetry = () => {
-		if (retryTimer) return;
+		if (retryTimer || invalidated) return;
 		retryTimer = setTimeout(() => {
 			retryTimer = undefined;
 			connectPort();
@@ -165,8 +166,14 @@ const connect: AppEffect = (store) => {
 				});
 			} catch (_) {}
 		} catch (e) {
-			// Could not connect right now; schedule retry
 			port = undefined;
+			// The extension was reloaded or removed: this page's copy can never
+			// connect again, so do not retry every second until the tab closes.
+			if (/context invalidated/i.test(String(e))) {
+				invalidated = true;
+				return;
+			}
+			// Could not connect right now; schedule retry
 			scheduleRetry();
 		}
 	};

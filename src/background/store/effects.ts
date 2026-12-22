@@ -16,18 +16,31 @@ const getSettings = (state: SettingsState): Settings.T => {
 	};
 };
 
+type ActiveTabs = { last?: number; current?: number };
+
 /**
  * Listen for content scripts
  */
 const listen: BackgroundEffect = (store) => {
 	const browser = getBrowser();
-	// Track last active tab id to support returning to it after close
-	let lastActiveTabId: number | null = null;
-	let currentActiveTabId: number | null = null;
+	// Track the last active tab to support returning to it after close. Kept in
+	// session storage: Chrome stops an idle worker after about 30 seconds, and the
+	// new one would not know which tab you came from.
+	let activeTabs: Promise<ActiveTabs> = (async () => {
+		try {
+			const stored = await browser.storage.session.get('activeTabs');
+			return stored.activeTabs ?? {};
+		} catch (_e) {
+			return {};
+		}
+	})();
 	try {
 		browser.tabs.onActivated.addListener((info) => {
-			lastActiveTabId = currentActiveTabId;
-			currentActiveTabId = info?.tabId ?? null;
+			activeTabs = activeTabs.then(({ current }) => {
+				const next = { last: current, current: info?.tabId };
+				browser.storage.session.set({ activeTabs: next }).catch(() => {});
+				return next;
+			});
 		});
 	} catch (e) {
 		// ignore if tabs API not available
@@ -60,10 +73,8 @@ const listen: BackgroundEffect = (store) => {
 						});
 						const active = tabs && tabs[0];
 						const activeId: number | undefined = active && active.id;
-						const target =
-							lastActiveTabId != null && lastActiveTabId !== activeId
-								? lastActiveTabId
-								: undefined;
+						const { last } = await activeTabs;
+						const target = last !== activeId ? last : undefined;
 						if (target != null) {
 							try {
 								await browser.tabs.update(target, { active: true });

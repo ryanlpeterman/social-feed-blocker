@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and the title scrubber answered every time, an endless loop that filled the
   browser's memory in seconds. It now stops on a page that keeps restoring the
   counter, so X's tab shows its count again.
+- Facebook: stop rewriting the tab title to "Facebook" four times a second on feed
+  pages. The title scrubber already removes the counter, so Watch and Marketplace
+  keep their own titles.
 - Strip unread counters from the tab title on every enabled site: "(1) Home"
   becomes "Home", "(3) Home / X" becomes "Home / X", and so on. The counter is
   visible in the tab strip even when the tab is in the background, which is the

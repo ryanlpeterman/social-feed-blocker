@@ -1,0 +1,25 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm'), ts = require('typescript');
+
+// One source module, run against stubbed imports and browser globals.
+function load(file, imports, globals) {
+  const ctx = { exports: {}, require: (n) => imports[Object.keys(imports).find((k) => n.endsWith(k))] ?? {}, ...globals };
+  vm.runInNewContext(ts.transpileModule(fs.readFileSync(path.join(__dirname, '../src', file), 'utf8'), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2019 },
+  }).outputText, ctx);
+  return ctx.exports;
+}
+
+test('the Facebook poll leaves the tab title to title-scrub', () => {
+  let poll, writes = 0;
+  const document = {
+    get title() { return '(3) Marketplace'; }, set title(_) { writes++; },
+    documentElement: { setAttribute() {}, removeAttribute() {} }, querySelector: () => null,
+  };
+  load('sites/fb-2020.ts', { 'is-enabled': { isEnabled: () => true }, constants: { POLL_INTERVAL_MS: 250 } },
+    { document, window: { location: { pathname: '/marketplace/' } }, setInterval: (fn) => { poll = fn; } })
+    .eradicate({ getState: () => ({ settings: {} }) });
+  for (let i = 0; i < 10; i++) poll();
+  assert.equal(writes, 0);
+});

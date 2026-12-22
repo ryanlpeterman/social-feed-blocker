@@ -10,11 +10,6 @@ export function eradicate(store: Store) {
 			return;
 		}
 
-		// Remove notification text from document.title (i.e. '(7)' in '(7) Facebook')
-		if (document.title !== 'Facebook') {
-			document.title = 'Facebook';
-		}
-
 		// Detect Reels route and expose a flag for CSS-only rules
 		let onReels = false;
 		try {

@@ -13,6 +13,8 @@ export function isAlreadyInjected() {
 
 const rgbRe = /rgb\((\d+),\s*(\d+),\s*(\d+)\)/;
 
+let unsubscribe: (() => void) | undefined;
+
 /**
  * Inject the Social Feed Blocker panel into the page.
  */
@@ -57,6 +59,8 @@ export default function injectUI(
 	};
 
 	render();
-	// Subscribe for updates and re-render; ignore returned unsubscribe since this lives for page lifetime
-	store.subscribe(render);
+	// Only the newest panel follows the store. A site that keeps removing the panel
+	// has it injected again on every poll, and each old one would stay subscribed.
+	unsubscribe?.();
+	unsubscribe = store.subscribe(render);
 }

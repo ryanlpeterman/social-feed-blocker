@@ -23,3 +23,17 @@ test('the Facebook poll leaves the tab title to title-scrub', () => {
   for (let i = 0; i < 10; i++) poll();
   assert.equal(writes, 0);
 });
+
+test('injecting the panel again does not pile up store subscriptions', () => {
+  const listeners = new Set();
+  const store = { subscribe: (fn) => { listeners.add(fn); return () => listeners.delete(fn); } };
+  const injectUI = load('lib/inject-ui.ts', {
+    'components/index': { default: () => ({}) }, snabbdom: { init: () => () => {} },
+    'snabbdom/h': { h: () => ({}) }, 'snabbdom/tovnode': { toVNode: () => ({}) },
+  }, {
+    document: { createElement: () => ({}), body: { dataset: {} } },
+    window: { getComputedStyle: () => ({ backgroundColor: 'rgb(0, 0, 0)' }) },
+  }).default;
+  for (let i = 0; i < 5; i++) injectUI({ appendChild() {} }, store);
+  assert.equal(listeners.size, 1);
+});
